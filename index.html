@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mapa 3D Catalunya 1:25.000 - GeneralPrint3D</title>
-  <link id="leaflet-css" rel="stylesheet" />
+  <link id="l-css" rel="stylesheet" />
   <style>
     body, html { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     #map { width: 100%; height: 100%; background: #eef2f5; }
@@ -53,27 +53,30 @@
 <div id="map"></div>
 
 <script>
-  document.getElementById('leaflet-css').href = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz');
+  const U = {
+    css:  atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz'),
+    js:   atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM='),
+    tile: atob('aHR0cHM6Ly97c30uYmFzZW1hcHMuY2FydG9jZG4uY29tL2xpZ2h0X2FsbC97en0ve3h9L3t5fXtSfS5wbmc='),
+    csv:  atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlN0dlRrS1B4Ry1rNzlUVUNvSFlHNXhJdEozX2JSYk0zbTdqeEJzQmZzdUk0bGRLZzYySnBFQ1dZOFN6ZGY4aWJ3Vk5qY1RGVVZoVlpPZy9wdWI/Z2lkPTQyMDQ2NDkwOSZzaW5nbGU9dHJ1ZSZvdXRwdXQ9Y3N2'),
+    form: atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vZm9ybXMvZC9lLzFGQUlwUUxTY2FZdTRfZGdkSndnbHB3RGpFSG10TEt1Q0F1eFhKZ3dYR1ZBS2dlWThLTnc4MDRRL3ZpZXdmb3JtP3VzcD1wcF91cmw=')
+  };
 
-  const leafletScript = document.createElement('script');
-  leafletScript.src = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM=');
-  leafletScript.onload = iniciarMapa;
-  document.head.appendChild(leafletScript);
+  document.getElementById('l-css').href = U.css;
 
-  function iniciarMapa() {
-    const GEOJSON_URL = 'tesseles_cat.geojson';
-    const CSV_ESTAT_URL = atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlN0dlRrS1B4Ry1rNzlUVUNvSFlHNXhJdEozX2JSYk0zbTdqeEJzQmZzdUk0bGRLZzYySnBFQ1dZOFN6ZGY4aWJ3Vk5qY1RGVVZoVlpPZy9wdWI/Z2lkPTQyMDQ2NDkwOSZzaW5nbGU9dHJ1ZSZvdXRwdXQ9Y3N2');
-    const FORM_BASE = atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vZm9ybXMvZC9lLzFGQUlwUUxTY2FZdTRfZGdkSndnbHB3RGpFSG10TEt1Q0F1eFhKZ3dYR1ZBS2dlWThLTnc4MDRRL3ZpZXdmb3JtP3VzcD1wcF91cmw=');
-    const TILE_URL = atob('aHR0cHM6Ly97c30uYmFzZW1hcHMuY2FydG9jZG4uY29tL2xpZ2h0X2FsbC97en0ve3h9L3t5fXtSfS5wbmc=');
+  const s = document.createElement('script');
+  s.src = U.js;
+  s.onload = init;
+  document.head.appendChild(s);
 
+  function init() {
     const ENTRY_CODI = 'entry.1026592911';
     const ENTRY_MOD  = 'entry.949798132';
     const ENTRY_PREU = 'entry.1289788303';
 
     const map = L.map('map').setView([41.75, 1.75], 8);
 
-    L.tileLayer(TILE_URL, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO | Cartografia: GeneralPrint3D - Dr. Padró',
+    L.tileLayer(U.tile, {
+      attribution: '&copy; OpenStreetMap &copy; CARTO | GeneralPrint3D - Dr. Padró',
       maxZoom: 16
     }).addTo(map);
 
@@ -95,8 +98,8 @@
     }
 
     Promise.all([
-      fetch(CSV_ESTAT_URL).then(r => r.text()).catch(() => ''),
-      fetch(GEOJSON_URL).then(r => r.json())
+      fetch(U.csv).then(r => r.text()).catch(() => ''),
+      fetch('Tesseles_CAT_v2.geojson').then(r => r.json())
     ]).then(([csvText, geojsonData]) => {
       const estatMap = {};
       const lines = csvText.split(/\r?\n/);
@@ -146,9 +149,9 @@
             const modBStr = encodeURIComponent('Modalitat B (2 còpies: mapa gegant + rèplica amb enviament)');
             const modMStr = encodeURIComponent('Modalitat Maker (Fitxer .3mf per imprimir i aportar)');
 
-            const urlA = `${FORM_BASE}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modAStr}&${ENTRY_PREU}=${costA}`;
-            const urlB = `${FORM_BASE}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modBStr}&${ENTRY_PREU}=${costB}`;
-            const urlM = `${FORM_BASE}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modMStr}&${ENTRY_PREU}=${costMaker}`;
+            const urlA = `${U.form}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modAStr}&${ENTRY_PREU}=${costA}`;
+            const urlB = `${U.form}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modBStr}&${ENTRY_PREU}=${costB}`;
+            const urlM = `${U.form}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modMStr}&${ENTRY_PREU}=${costMaker}`;
 
             html += `<span class="popup-badge badge-disp">Disponible</span>`;
             html += `<div class="popup-info">Tria la teva modalitat d'apadrinament:</div>`;
