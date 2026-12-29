@@ -56,7 +56,7 @@
   const U = {
     css:  atob('aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvbGVhZmxldC8xLjkuNC9sZWFmbGV0LmNzcw=='),
     js:   atob('aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvbGVhZmxldC8xLjkuNC9sZWFmbGV0Lmpz'),
-    tile: atob('aHR0cHM6Ly97c30uYmFzZW1hcHMuY2FydG9jZG4uY29tL2xpZ2h0X2FsbC97en0ve3h9L3t5fXtyfS5wbmc='),
+    tile: atob('aHR0cHM6Ly9nZW9zZXJ2ZWlzLmljZ2MuY2F0L3NlcnZlaS9jYXRhbHVueWEvbWFwYS1iYXNlL3dtdHMvdG9wb2dyYWZpYy9NT04zODU3Tlcve3p9L3t4fS97eX0ucG5n'),
     csv:  atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlN0dlRrS1B4Ry1rNzlUVUNvSFlHNXhJdEozX2JSYk0zbTdqeEJzQmZzdUk0bGRLZzYySnBFQ1dZOFN6ZGY4aWJ3Vk5qY1RGVVZoVlpPZy9wdWI/Z2lkPTQyMDQ2NDkwOSZzaW5nbGU9dHJ1ZSZvdXRwdXQ9Y3N2'),
     form: atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vZm9ybXMvZC9lLzFGQUlwUUxTY2FZdTRfZGdkSndnbHB3RGpFSG10TEt1Q0F1eFhKZ3dYR1ZBS2dlWThLTnc4MDRRL3ZpZXdmb3JtP3VzcD1wcF91cmw=')
   };
@@ -76,8 +76,8 @@
     const map = L.map('map').setView([41.75, 1.75], 8);
 
     L.tileLayer(U.tile, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO | GeneralPrint3D - Dr. Padró',
-      maxZoom: 16
+      attribution: 'Cartografia base: &copy; <a href="https://www.icgc.cat" target="_blank">ICGC</a> (CC-BY) | Projecte 3D: GeneralPrint3D - Dr. Padró',
+      maxZoom: 18
     }).addTo(map);
 
     function getColorByCost(cost) {
