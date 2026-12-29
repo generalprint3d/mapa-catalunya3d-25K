@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa 3D Catalunya 1:25.000 - GeneralPrint3D</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <style>
+    body, html { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    #map { width: 100%; height: 100%; background: #eef2f5; }
+    
+    /* Llegenda flotant */
+    .legend {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #222;
+      max-width: 210px;
+    }
+    .legend h4 { margin: 0 0 6px 0; font-size: 13px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
+    .box-fill { width: 16px; height: 12px; margin-right: 8px; border: 1px solid #666; opacity: 0.75; }
+    .box-border { width: 14px; height: 10px; margin-right: 8px; background: #fff; border-width: 3px; border-style: solid; }
+
+    /* Estil del Popup */
+    .popup-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; color: #1a202c; }
+    .popup-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 8px; }
+    .badge-disp { background-color: #16a34a; }
+    .badge-res { background-color: #ea580c; }
+    .badge-apad { background-color: #dc2626; }
+    .popup-info { font-size: 13px; margin-bottom: 10px; color: #333; }
+    .btn-reserva {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff !important;
+      transition: opacity 0.2s;
+    }
+    .btn-reserva:hover { opacity: 0.88; }
+    .btn-a { background-color: #2563eb; }
+    .btn-b { background-color: #0d9488; }
+    .btn-m { background-color: #4b5563; }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
+
+<script>
+  // 1. CONFIGURACIÓ DEL PROJECTE
+  const GEOJSON_URL = 'tesseles_cat.geojson';
+  const CSV_ESTAT_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vStvTkKPxG-k79TUCoHYg5XItJ3_bRbM3m7jxBsBfsuI4ldKg62JpECWY8Szdf8ibwVNjcTFUVhVZOg/pub?gid=420464909&single=true&output=csv';
+  
+  const FORM_BASE = 'https://google.com';
+  const ENTRY_CODI = 'entry.1026592911';
+  const ENTRY_MOD  = 'entry.949798132';
+  const ENTRY_PREU = 'entry.1289788303';
+
+  // 2. INICIALITZAR EL MAPA CENTRAT A CATALUNYA
+  const map = L.map('map').setView([41.75, 1.75], 8);
+
+  // Mapa base net (CartoDB Positron) perquè ressaltin els colors
+  L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO | Cartografia: GeneralPrint3D - Dr. Padró',
+    maxZoom: 16
+  }).addTo(map);
+
+  // 3. DEGRADAT D'INTERIOR SEGONS PREU (COST)
+  function getColorByCost(cost) {
+    const c = Number(cost);
+    if (c <= 24) return '#fef08a'; // Groc suau (0 - 250 m)
+    if (c <= 29) return '#fed7aa'; // Taronja clar (250 - 500 m)
+    if (c <= 34) return '#fdba74'; // Taronja mig (500 - 1.000 m)
+    if (c <= 39) return '#f87171'; // Vermell suau (1.000 - 1.500 m)
+    if (c <= 44) return '#c084fc'; // Lila (1.500 - 2.000 m)
+    return '#818cf8';              // Blau/Indi cim (> 2.000 m)
+  }
+
+  // 4. MARC EXTERIOR SEGONS DISPONIBILITAT
+  function getBorderColor(estat) {
+    const e = (estat || 'Disponible').trim().toLowerCase();
+    if (e === 'apadrinada') return '#dc2626'; // Vermell
+    if (e === 'reservada')  return '#ea580c'; // Taronja
+    return '#16a34a';                         // Verd (Disponible)
+  }
+
+  // 5. CÀRREGA SIMULTÀNIA DEL CSV (GOOGLE SHEETS) I DEL GEOJSON
+  Promise.all([
+    new Promise((resolve) => {
+      Papa.parse(CSV_ESTAT_URL, {
+        download: true,
+        header: true,
+        complete: (results) => resolve(results.data),
+        error: () => resolve([])
+      });
+    }),
+    fetch(GEOJSON_URL).then(res => res.json())
+  ]).then(([csvData, geojsonData]) => {
+    
+    // Indexar estats per codi_utm
+    const estatMap = {};
+    csvData.forEach(row => {
+      if (row.codi_utm) {
+        estatMap[row.codi_utm.trim()] = {
+          estat: (row.estat || 'Disponible').trim(),
+          padri: (row.padri || '').trim()
+        };
+      }
+    });
+
+    // Afegir capa de tessel·les al mapa
+    const geoLayer = L.geoJSON(geojsonData, {
+      style: function(feature) {
+        const codi = feature.properties.codi_utm;
+        const cost = feature.properties.COST;
+        const info = estatMap[codi] || { estat: 'Disponible', padri: '' };
+
+        return {
+          fillColor: getColorByCost(cost),
+          fillOpacity: 0.55,
+          color: getBorderColor(info.estat),
+          weight: 2.2,
+          opacity: 0.95
+        };
+      },
+      onEachFeature: function(feature, layer) {
+        const codi = feature.properties.codi_utm;
+        const costA = Number(feature.properties.COST);
+        const costB = costA * 2;
+        const costMaker = 9;
+
+        const info = estatMap[codi] || { estat: 'Disponible', padri: '' };
+        const estatNorm = info.estat.toLowerCase();
+
+        // Construir contingut del Popup
+        let html = `<div class="popup-title">Tessel·la ${codi}</div>`;
+
+        if (estatNorm === 'apadrinada') {
+          html += `<span class="popup-badge badge-apad">Apadrinada</span>`;
+          html += `<div class="popup-info">Aquesta peça ja forma part de la història.<br><strong>Padrí/na:</strong> ${info.padri || 'Anònim'}</div>`;
+        } else if (estatNorm === 'reservada') {
+          html += `<span class="popup-badge badge-res">Reservada (pendent de pagament)</span>`;
+          html += `<div class="popup-info">Aquesta tessel·la té una reserva activa de 24 h.</div>`;
+        } else {
+          // Construir enllaços preemplenats al Google Form
+          const modAStr = encodeURIComponent('Modalitat A (1 còpia per al mapa gegant)');
+          const modBStr = encodeURIComponent('Modalitat B (2 còpies: mapa gegant + rèplica amb enviament)');
+          const modMStr = encodeURIComponent('Modalitat Maker (Fitxer .3mf per imprimir i aportar)');
+
+          const urlA = `${FORM_BASE}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modAStr}&${ENTRY_PREU}=${costA}`;
+          const urlB = `${FORM_BASE}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modBStr}&${ENTRY_PREU}=${costB}`;
+          const urlM = `${FORM_BASE}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modMStr}&${ENTRY_PREU}=${costMaker}`;
+
+          html += `<span class="popup-badge badge-disp">Disponible</span>`;
+          html += `<div class="popup-info">Tria la teva modalitat d'apadrinament:</div>`;
+          html += `<a href="${urlA}" target="_blank" class="btn-reserva btn-a">Modalitat A: ${costA} € (Mapa gegant)</a>`;
+          html += `<a href="${urlB}" target="_blank" class="btn-reserva btn-b">Modalitat B: ${costB} € (Mapa + Rèplica)</a>`;
+          html += `<a href="${urlM}" target="_blank" class="btn-reserva btn-m">Modalitat Maker: ${costMaker} € (Fitxer .3mf)</a>`;
+        }
+
+        layer.bindPopup(html);
+
+        // Ressaltar en passar el ratolí
+        layer.on('mouseover', function() {
+          this.setStyle({ weight: 4, fillOpacity: 0.75 });
+          this.bringToFront();
+        });
+        layer.on('mouseout', function() {
+          geoLayer.resetStyle(this);
+        });
+      }
+    }).addTo(map);
+
+    map.fitBounds(geoLayer.getBounds());
+  });
+
+  // 6. LLEGENDA COMPOSADA (MARC + DEGRADAT)
+  const legend = L.control({ position: 'bottomright' });
+  legend.onAdd = function() {
+    const div = L.DomUtil.create('div', 'legend');
+    div.innerHTML = `
+      <h4>Estat (Color del marc)</h4>
+      <div class="legend-item"><span class="box-border" style="border-color:#16a34a;"></span> Disponible</div>
+      <div class="legend-item"><span class="box-border" style="border-color:#ea580c;"></span> Reservada</div>
+      <div class="legend-item"><span class="box-border" style="border-color:#dc2626;"></span> Apadrinada</div>
+      <h4 style="margin-top:8px;">Tarifa Mod. A (Interior)</h4>
+      <div class="legend-item"><span class="box-fill" style="background:#fef08a;"></span> 24 € (0 - 250 m)</div>
+      <div class="legend-item"><span class="box-fill" style="background:#fed7aa;"></span> 29 € (250 - 500 m)</div>
+      <div class="legend-item"><span class="box-fill" style="background:#fdba74;"></span> 34 € (500 - 1.000 m)</div>
+      <div class="legend-item"><span class="box-fill" style="background:#f87171;"></span> 39 € (1.000 - 1.500 m)</div>
+      <div class="legend-item"><span class="box-fill" style="background:#c084fc;"></span> 44 € (1.500 - 2.000 m)</div>
+      <div class="legend-item"><span class="box-fill" style="background:#818cf8;"></span> 49 € (> 2.000 m)</div>
+    `;
+    return div;
+  };
+  legend.addTo(map);
+</script>
+
+</body>
+</html>
