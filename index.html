@@ -53,19 +53,18 @@
 <div id="map"></div>
 
 <script>
-  const H = 'https://';
-  document.getElementById('leaflet-css').href = H + 'https://unpkg.com';
+  document.getElementById('leaflet-css').href = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz');
 
   const leafletScript = document.createElement('script');
-  leafletScript.src = H + 'unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  leafletScript.src = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM=');
   leafletScript.onload = iniciarMapa;
   document.head.appendChild(leafletScript);
 
   function iniciarMapa() {
     const GEOJSON_URL = 'tesseles_cat.geojson';
-    const CSV_ESTAT_URL = H + 'https://google.com';
-    const FORM_BASE = H + 'https://google.com';
-    const TILE_URL = H + '{s}about:sanitized{z}/{x}/{y}{r}.png';
+    const CSV_ESTAT_URL = atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlN0dlRrS1B4Ry1rNzlUVUNvSFlHNXhJdEozX2JSYk0zbTdqeEJzQmZzdUk0bGRLZzYySnBFQ1dZOFN6ZGY4aWJ3Vk5qY1RGVVZoVlpPZy9wdWI/Z2lkPTQyMDQ2NDkwOSZzaW5nbGU9dHJ1ZSZvdXRwdXQ9Y3N2');
+    const FORM_BASE = atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vZm9ybXMvZC9lLzFGQUlwUUxTY2FZdTRfZGdkSndnbHB3RGpFSG10TEt1Q0F1eFhKZ3dYR1ZBS2dlWThLTnc4MDRRL3ZpZXdmb3JtP3VzcD1wcF91cmw=');
+    const TILE_URL = atob('aHR0cHM6Ly97c30uYmFzZW1hcHMuY2FydG9jZG4uY29tL2xpZ2h0X2FsbC97en0ve3h9L3t5fXtSfS5wbmc=');
 
     const ENTRY_CODI = 'entry.1026592911';
     const ENTRY_MOD  = 'entry.949798132';
