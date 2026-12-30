@@ -181,7 +181,7 @@
             html += `<a href="${urlM}" target="_blank" class="btn-reserva btn-m">Modalitat Maker: ${costMaker} € (Fitxer .3mf)</a>`;
           }
 
-          layer.bindPopup(html);
+          layer.bindPopup(html, { autoPanPadding: [20, 20] });
 
           layer.on('mouseover', function() {
             this.setStyle({ weight: 4, fillOpacity: 0.75 });
@@ -193,18 +193,21 @@
         }
       }).addTo(map);
 
-   const zoomInicial = window.innerWidth <= 650 ? 7.25 : 8.25;
-   map.setView([41.836, 1.538], zoomInicial);
-   setTimeout(function() {
-     map.invalidateSize();
-     map.setView([41.836, 1.538], zoomInicial);
-   }, 400);
+const esMobil = window.innerWidth <= 650;
+const centre = esMobil ? [42.15, 1.538] : [41.78, 1.65];
+const zoomInicial = esMobil ? 6.5 : 7.75;
+map.setView(centre, zoomInicial);
+setTimeout(function() {
+  map.invalidateSize();
+  map.setView(centre, zoomInicial);
+}, 400);
+
 
     }).catch(err => {
       alert('Error carregant el mapa: ' + err.message);
     });
 
-    const legend = L.control({ position: 'bottomright' });
+    const legend = L.control({ position: 'topright' });
     legend.onAdd = function() {
       const div = L.DomUtil.create('div', 'legend');
       L.DomEvent.disableClickPropagation(div);
