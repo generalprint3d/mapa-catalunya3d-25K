@@ -8,42 +8,23 @@
   <style>
     body, html { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     #map { width: 100%; height: 100%; background: #eef2f5; }
-
-    /* Llegenda PC */
     .legend {
       background: rgba(255, 255, 255, 0.95);
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-radius: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.18);
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.5;
       color: #222;
       max-width: 210px;
     }
-    .legend-toggle {
-      display: none;
-      background: #1e293b;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      width: 100%;
-    }
-    .legend h4 { margin: 0 0 5px 0; font-size: 12px; border-bottom: 1px solid #ddd; padding-bottom: 3px; }
-    .legend-item { display: flex; align-items: center; margin-bottom: 3px; }
-    .box-fill { width: 14px; height: 11px; margin-right: 7px; border: 1px solid #666; opacity: 0.75; flex-shrink: 0; }
-    .box-border { width: 12px; height: 9px; margin-right: 7px; background: #fff; border-width: 2.5px; border-style: solid; flex-shrink: 0; }
-
-    /* Ajust específic per a mòbil */
+    .legend h4 { margin: 0 0 6px 0; font-size: 13px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
+    .box-fill { width: 16px; height: 12px; margin-right: 8px; border: 1px solid #666; opacity: 0.75; }
+    .box-border { width: 14px; height: 10px; margin-right: 8px; background: #fff; border-width: 3px; border-style: solid; }
+	    .legend-toggle { display: none; background: #1e293b; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%; }
     @media (max-width: 650px) {
-      .legend {
-        padding: 6px 8px;
-        font-size: 11px;
-        max-width: 165px;
-      }
+      .legend { padding: 6px 8px; font-size: 11px; max-width: 165px; }
       .legend-toggle { display: block; }
       .legend-body { display: none; margin-top: 6px; }
       .legend.open .legend-body { display: block; }
@@ -51,20 +32,19 @@
       .legend-item { margin-bottom: 2px; }
     }
 
-    /* Estil del Popup */
-    .popup-title { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: #1a202c; }
-    .popup-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 6px; }
+    .popup-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; color: #1a202c; }
+    .popup-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 8px; }
     .badge-disp { background-color: #16a34a; }
     .badge-res { background-color: #ea580c; }
     .badge-apad { background-color: #dc2626; }
-    .popup-info { font-size: 12px; margin-bottom: 8px; color: #333; }
+    .popup-info { font-size: 13px; margin-bottom: 10px; color: #333; }
     .btn-reserva {
       display: block;
       width: 100%;
       box-sizing: border-box;
       text-align: center;
-      padding: 7px 9px;
-      margin-bottom: 5px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
       border-radius: 6px;
       text-decoration: none;
       font-size: 12px;
@@ -106,7 +86,7 @@
     const map = L.map('map').setView([41.75, 1.75], 8);
 
     L.tileLayer(U.tile, {
-      attribution: 'Cartografia base: &copy; <a href="https://icgc.cat" target="_blank">ICGC</a> (CC-BY) | GeneralPrint3D - Dr. Padró',
+      attribution: 'Cartografia base: &copy; <a href="https://www.icgc.cat" target="_blank">ICGC</a> (CC-BY) | Projecte 3D: GeneralPrint3D - Dr. Padró',
       maxZoom: 18
     }).addTo(map);
 
@@ -129,7 +109,10 @@
 
     Promise.all([
       fetch(U.csv).then(r => r.text()).catch(() => ''),
-      fetch('Tesseles_CAT_v2.geojson').then(r => r.json())
+      fetch('Tesseles_CAT_v2.geojson').then(r => {
+        if (!r.ok) throw new Error('No es troba Tesseles_CAT_v2.geojson');
+        return r.json();
+      })
     ]).then(([csvText, geojsonData]) => {
       const estatMap = {};
       const lines = csvText.split(/\r?\n/);
@@ -186,7 +169,7 @@
             const urlM = `${U.form}&${ENTRY_CODI}=${encodeURIComponent(codi)}&${ENTRY_MOD}=${modMStr}&${ENTRY_PREU}=${costMaker}`;
 
             html += `<span class="popup-badge badge-disp">Disponible</span>`;
-            html += `<div class="popup-info">Tria la teva modalitat:</div>`;
+            html += `<div class="popup-info">Tria la teva modalitat d'apadrinament:</div>`;
             html += `<a href="${urlA}" target="_blank" class="btn-reserva btn-a">Modalitat A: ${costA} € (Mapa gegant)</a>`;
             html += `<a href="${urlB}" target="_blank" class="btn-reserva btn-b">Modalitat B: ${costB} € (Mapa + Rèplica)</a>`;
             html += `<a href="${urlM}" target="_blank" class="btn-reserva btn-m">Modalitat Maker: ${costMaker} € (Fitxer .3mf)</a>`;
@@ -205,32 +188,36 @@
       }).addTo(map);
 
       map.fitBounds(geoLayer.getBounds());
+    }).catch(err => {
+      alert('Error carregant el mapa: ' + err.message);
     });
 
-    const legend = L.control({ position: 'bottomright' });
+        const legend = L.control({ position: 'bottomright' });
     legend.onAdd = function() {
       const div = L.DomUtil.create('div', 'legend');
       L.DomEvent.disableClickPropagation(div);
       div.innerHTML = `
         <button class="legend-toggle" onclick="this.parentElement.classList.toggle('open')">Llegenda / Tarifes ▾</button>
         <div class="legend-body">
-          <h4>Estat (Marc)</h4>
+          <h4>Estat (Color del marc)</h4>
           <div class="legend-item"><span class="box-border" style="border-color:#16a34a;"></span> Disponible</div>
           <div class="legend-item"><span class="box-border" style="border-color:#ea580c;"></span> Reservada</div>
           <div class="legend-item"><span class="box-border" style="border-color:#dc2626;"></span> Apadrinada</div>
-          <h4 style="margin-top:6px;">Tarifa Mod. A</h4>
-          <div class="legend-item"><span class="box-fill" style="background:#fef08a;"></span> 24 € (0-250 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#fed7aa;"></span> 29 € (250-500 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#fdba74;"></span> 34 € (500-1.000 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#f87171;"></span> 39 € (1.000-1.500 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#c084fc;"></span> 44 € (1.500-2.000 m)</div>
+          <h4 style="margin-top:8px;">Tarifa Mod. A (Interior)</h4>
+          <div class="legend-item"><span class="box-fill" style="background:#fef08a;"></span> 24 € (0 - 250 m)</div>
+          <div class="legend-item"><span class="box-fill" style="background:#fed7aa;"></span> 29 € (250 - 500 m)</div>
+          <div class="legend-item"><span class="box-fill" style="background:#fdba74;"></span> 34 € (500 - 1.000 m)</div>
+          <div class="legend-item"><span class="box-fill" style="background:#f87171;"></span> 39 € (1.000 - 1.500 m)</div>
+          <div class="legend-item"><span class="box-fill" style="background:#c084fc;"></span> 44 € (1.500 - 2.000 m)</div>
           <div class="legend-item"><span class="box-fill" style="background:#818cf8;"></span> 49 € (> 2.000 m)</div>
         </div>
       `;
       return div;
     };
     legend.addTo(map);
+
   }
 </script>
+
 </body>
 </html>
