@@ -22,16 +22,6 @@
     .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
     .box-fill { width: 16px; height: 12px; margin-right: 8px; border: 1px solid #666; opacity: 0.75; }
     .box-border { width: 14px; height: 10px; margin-right: 8px; background: #fff; border-width: 3px; border-style: solid; }
-	    .legend-toggle { display: none; background: #1e293b; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%; }
-    @media (max-width: 650px) {
-      .legend { padding: 6px 8px; font-size: 11px; max-width: 165px; }
-      .legend-toggle { display: block; }
-      .legend-body { display: none; margin-top: 6px; }
-      .legend.open .legend-body { display: block; }
-      .legend h4 { font-size: 11px; margin-bottom: 3px; }
-      .legend-item { margin-bottom: 2px; }
-    }
-
     .popup-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; color: #1a202c; }
     .popup-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 8px; }
     .badge-disp { background-color: #16a34a; }
@@ -192,30 +182,25 @@
       alert('Error carregant el mapa: ' + err.message);
     });
 
-        const legend = L.control({ position: 'bottomright' });
+    const legend = L.control({ position: 'bottomright' });
     legend.onAdd = function() {
       const div = L.DomUtil.create('div', 'legend');
-      L.DomEvent.disableClickPropagation(div);
       div.innerHTML = `
-        <button class="legend-toggle" onclick="this.parentElement.classList.toggle('open')">Llegenda / Tarifes ▾</button>
-        <div class="legend-body">
-          <h4>Estat (Color del marc)</h4>
-          <div class="legend-item"><span class="box-border" style="border-color:#16a34a;"></span> Disponible</div>
-          <div class="legend-item"><span class="box-border" style="border-color:#ea580c;"></span> Reservada</div>
-          <div class="legend-item"><span class="box-border" style="border-color:#dc2626;"></span> Apadrinada</div>
-          <h4 style="margin-top:8px;">Tarifa Mod. A (Interior)</h4>
-          <div class="legend-item"><span class="box-fill" style="background:#fef08a;"></span> 24 € (0 - 250 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#fed7aa;"></span> 29 € (250 - 500 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#fdba74;"></span> 34 € (500 - 1.000 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#f87171;"></span> 39 € (1.000 - 1.500 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#c084fc;"></span> 44 € (1.500 - 2.000 m)</div>
-          <div class="legend-item"><span class="box-fill" style="background:#818cf8;"></span> 49 € (> 2.000 m)</div>
-        </div>
+        <h4>Estat (Color del marc)</h4>
+        <div class="legend-item"><span class="box-border" style="border-color:#16a34a;"></span> Disponible</div>
+        <div class="legend-item"><span class="box-border" style="border-color:#ea580c;"></span> Reservada</div>
+        <div class="legend-item"><span class="box-border" style="border-color:#dc2626;"></span> Apadrinada</div>
+        <h4 style="margin-top:8px;">Tarifa Mod. A (Interior)</h4>
+        <div class="legend-item"><span class="box-fill" style="background:#fef08a;"></span> 24 € (0 - 250 m)</div>
+        <div class="legend-item"><span class="box-fill" style="background:#fed7aa;"></span> 29 € (250 - 500 m)</div>
+        <div class="legend-item"><span class="box-fill" style="background:#fdba74;"></span> 34 € (500 - 1.000 m)</div>
+        <div class="legend-item"><span class="box-fill" style="background:#f87171;"></span> 39 € (1.000 - 1.500 m)</div>
+        <div class="legend-item"><span class="box-fill" style="background:#c084fc;"></span> 44 € (1.500 - 2.000 m)</div>
+        <div class="legend-item"><span class="box-fill" style="background:#818cf8;"></span> 49 € (> 2.000 m)</div>
       `;
       return div;
     };
     legend.addTo(map);
-
   }
 </script>
 
