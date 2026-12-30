@@ -194,8 +194,8 @@
       }).addTo(map);
 
 const esMobil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
-const centre = esMobil ? [40.40, 1.65] : [41.72, 1.65];
-const zoomInicial = esMobil ? 5.8 : 7.75;
+const centre = esMobil ? [39.30, 1.65] : [41.72, 1.65];
+const zoomInicial = esMobil ? 5.5 : 7.75;
 map.setView(centre, zoomInicial);
 setTimeout(function() {
   map.invalidateSize();
