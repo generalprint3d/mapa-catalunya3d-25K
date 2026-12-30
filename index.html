@@ -193,8 +193,8 @@
         }
       }).addTo(map);
 
-const esMobil = window.innerWidth <= 650;
-const centre = esMobil ? [41.20, 1.55] : [41.65, 1.65];
+const esMobil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+const centre = esMobil ? [41.70, 1.65] : [41.72, 1.65];
 const zoomInicial = esMobil ? 6.5 : 7.75;
 map.setView(centre, zoomInicial);
 setTimeout(function() {
